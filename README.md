@@ -24,13 +24,18 @@ Configure local MySQL database for WordPress
 Fully automated deployment via Terraform Cloud and GitHub workflow
 
 Project Structure
+
 aws-capstone-project/
-├── main.tf          # Terraform configuration: providers, versions
-├── region.tf        # AWS provider and region configuration
-├── vpc.tf           # VPC, subnets, route tables, IGW, SG
-├── ec2.tf           # EC2 instance creation with WordPress user_data
-├── README.md        # Project documentation
-└── .gitignore       # Git ignore rules for Terraform
+├── .gitignore         # Git ignore rules for Terraform files and sensitive data
+├── README.md          # Project documentation
+├── main.tf            # Terraform configuration: required providers and Terraform version
+├── region.tf          # AWS provider and region configuration
+├── vpc.tf             # VPC, subnets, route tables, and Internet Gateway
+├── security_groups.tf # Security Groups for EC2 and other resources
+├── ec2.tf             # EC2 instance creation with WordPress setup (user_data)
+├── outputs.tf         # Terraform outputs (e.g., public IP of EC2)
+└── variables.tf       # Terraform variables definitions
+
 
 Prerequisites
 
