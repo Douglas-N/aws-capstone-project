@@ -5,20 +5,33 @@ resource "aws_instance" "wordpress" {
   vpc_security_group_ids = [aws_security_group.wordpress_sg.id]
 
   user_data = <<-EOF
-    #!/bin/bash
-    # Atualiza pacotes
-    yum update -y
+#!/bin/bash
+# Atualiza pacotes
+yum update -y
 
-    # Instala Apache, PHP e MySQL
-    yum install -y httpd php php-mysqlnd mariadb-server
+# Instala Apache, PHP e MySQL
+yum install -y httpd php php-mysqlnd mariadb-server
 
-    # Inicializa e habilita serviços
-    systemctl start httpd
-    systemctl enable httpd
+# Inicializa e habilita serviços
+systemctl start httpd
+systemctl enable httpd
 
-    systemctl start mariadb
-    systemctl enable mariadb
+systemctl start mariadb
+systemctl enable mariadb
 
-    # Configura banco de dados WordPress
-    mysql -e "CREATE DATABASE wordpress;"
-    mysql -e "CREATE USER 'wpuser'@'localh
+# Configura banco de dados WordPress
+mysql -e "CREATE DATABASE wordpress;"
+mysql -e "CREATE USER 'wpuser'@'localhost' IDENTIFIED BY 'wppassword';"
+mysql -e "GRANT ALL PRIVILEGES ON wordpress.* TO 'wpuser'@'localhost';"
+mysql -e "FLUSH PRIVILEGES;"
+
+# Instala WordPress
+cd /var/www/html
+wget https://wordpress.org/latest.tar.gz
+tar -xzf latest.tar.gz
+cp -r wordpress/* .
+chown -R apache:apache /var/www/html
+
+# Reinicia Apache
+systemctl restart httpd
+EOF
