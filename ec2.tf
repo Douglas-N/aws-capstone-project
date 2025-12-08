@@ -1,5 +1,5 @@
 resource "aws_instance" "wordpress" {
-  ami                    = "ami-0c1c30571d2dae5c9" # Amazon Linux 2 (UK - eu-west-2)
+  ami                    = "ami-0512f8819bcb3f755"   # AMI mais recente
   instance_type          = "t2.micro"
   subnet_id              = aws_subnet.public_subnet_1.id
   vpc_security_group_ids = [aws_security_group.wordpress_sg.id]
