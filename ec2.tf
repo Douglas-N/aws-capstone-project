@@ -1,39 +1,67 @@
-# ec2.tf - Criação da instância EC2 WordPress
 
 resource "aws_instance" "wordpress" {
-  ami                    = "ami-02373b999c076305d"  # Amazon Linux 2 válido em us-west-2
+  ami                    = "ami-02373b999c076305d"
   instance_type          = "t2.micro"
   subnet_id              = aws_subnet.public_subnet_1.id
   vpc_security_group_ids = [aws_security_group.wordpress_sg.id]
 
-  # Script de inicialização da instância
+  depends_on = [
+    aws_route_table_association.public_1
+  ]
+
+  metadata_options {
+    http_tokens = "required"
+  }
+
   user_data = <<-EOF
-#!/bin/bash
-# Atualiza pacotes
-yum update -y
+    #!/bin/bash
+    set -euo pipefail
 
-# Instala Apache, PHP e MySQL
-yum install -y httpd php php-mysqlnd mariadb-server
+    # Install application dependencies
+    yum update -y
+    yum install -y httpd php php-mysqlnd mariadb-server wget openssl tar
 
-# Inicializa e habilita serviços
-systemctl start httpd
-systemctl enable httpd
+    systemctl enable --now httpd
+    systemctl enable --now mariadb
 
-systemctl start mariadb
-systemctl enable mariadb
+    # Generate database credentials locally
+    DB_PASSWORD=$(openssl rand -hex 24)
 
-# Configura banco de dados WordPress
-mysql -e "CREATE DATABASE wordpress;"
-mysql -e "CREATE USER 'wpuser'@'localhost' IDENTIFIED BY 'wppassword';"
-mysql -e "GRANT ALL PRIVILEGES ON wordpress.* TO 'wpuser'@'localhost';"
-mysql -e "FLUSH PRIVILEGES;"
+    mysql <<SQL
+    CREATE DATABASE wordpress;
+    CREATE USER 'wpuser'@'localhost' IDENTIFIED BY '$DB_PASSWORD';
+    GRANT ALL PRIVILEGES ON wordpress.* TO 'wpuser'@'localhost';
+    FLUSH PRIVILEGES;
+    SQL
 
-# Instala WordPress
-cd /var/www/html
-wget https://wordpress.org/latest.tar.gz
-tar -xzf latest.tar.gz
-cp -r wordpress/* .
-chown -R apache:apache /var/www/html
+    # Download and configure WordPress
+    cd /tmp
+    wget https://wordpress.org/latest.tar.gz
+    tar -xzf latest.tar.gz
+    cp -r wordpress/. /var/www/html/
+
+    cd /var/www/html
+    cp wp-config-sample.php wp-config.php
+
+    sed -i "s/database_name_here/wordpress/" wp-config.php
+    sed -i "s/username_here/wpuser/" wp-config.php
+    sed -i "s/password_here/$DB_PASSWORD/" wp-config.php
+
+    # Generate WordPress authentication salts
+    for i in $(seq 1 8); do
+      sed -i "0,/put your unique phrase here/s//$(openssl rand -hex 32)/" wp-config.php
+    done
+
+    chown root:apache wp-config.php
+    chmod 640 wp-config.php
+
+    systemctl restart httpd
+  EOF
+
+  tags = {
+    Name = "wordpress-server"
+  }
+}
 
 # Reinicia Apache
 systemctl restart httpd
