@@ -63,11 +63,3 @@ resource "aws_instance" "wordpress" {
   }
 }
 
-# Reinicia Apache
-systemctl restart httpd
-EOF
-
-  tags = {
-    Name = "wordpress-server"
-  }
-}
