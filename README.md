@@ -1,92 +1,79 @@
-# aws-capstone-project
-# WordPress Webserver 
+
+# AWS Cloud Engineering Capstone
+
 ## Overview
 
-This project demonstrates the deployment of a **WordPress web server on AWS** using Terraform.  
-It includes all necessary AWS resources: **VPC, subnets, security groups, route tables, and an EC2 instance** with WordPress and a local MySQL database.  
-The project uses **Terraform Cloud** integrated with GitHub for **automated infrastructure provisioning**.
+Infrastructure as Code project developed during the AWS Cloud Engineering bootcamp.
 
----
+The project explores automated infrastructure provisioning and server configuration using Terraform, AWS and Bash, with WordPress as a demonstration application.
 
-## Features
+## Architecture
 
-- VPC with two Availability Zones (AZs)  
-- Public and private subnets in each AZ  
-- Internet Gateway, route tables, and security groups  
-- EC2 instance as WordPress web server  
-- Apache, PHP, and MariaDB installed via `user_data`  
-- Local MySQL database for WordPress  
-- Fully automated deployment via **Terraform Cloud** and GitHub workflow  
-
----
+- AWS Virtual Private Cloud (VPC)
+- Two public subnets across two Availability Zones
+- Internet Gateway
+- Public route table and subnet associations
+- EC2 instance
+- Security group with restricted inbound HTTP access
+- Apache, PHP and local MariaDB database
+- Automated server configuration through EC2 user data
 
 ## Project Structure
 
-```text
-aws-capstone-project/
-├── .gitignore         # Ignore rules for Terraform files and sensitive data
-├── README.md          # Project documentation
-├── main.tf            # Providers and Terraform version
-├── region.tf          # AWS provider and region configuration
-├── vpc.tf             # VPC, subnets, IGW, route tables
-├── security_groups.tf # Security groups for EC2 and other resources
-├── ec2.tf             # EC2 instance with WordPress setup
-├── outputs.tf         # Terraform outputs (e.g., EC2 public IP)
-└── variables.tf       # Terraform variables definitions
+- main.tf — Terraform and provider requirements
+- region.tf — AWS region configuration
+- vpc.tf — Virtual private network
+- subnets.tf — Public subnets
+- internet_gateway.tf — Internet connectivity
+- route_tables.tf — Network routing
+- security_groups.tf — Access restrictions
+- ec2.tf — Compute instance and bootstrap script
+- .gitignore — Exclusion of local Terraform files
 
-#Prerequisites
+## Technical Objectives
 
-#Terraform CLI >= 1.3.0
+- Infrastructure as Code
+- Repeatable infrastructure provisioning
+- Automated server configuration
+- Network segmentation and routing
+- Security group configuration
+- Credential management
+- Version-controlled infrastructure
 
-#AWS account (sandbox or full account)
+## Validation
 
-#AWS credentials configured as environment variables:
+The Terraform configuration can be inspected locally using:
 
-#export AWS_ACCESS_KEY_ID="your_access_key_id"
-#export AWS_SECRET_ACCESS_KEY="your_secret_access_key"
-#export AWS_SESSION_TOKEN="your_session_token" # if applicable
-#export AWS_DEFAULT_REGION="us-west-2"
+    terraform init -backend=false
+    terraform fmt -check
+    terraform validate
 
+Deployment requires an authorised AWS account and appropriate credentials.
 
-#GitHub account with repository connected to Terraform Cloud (optional for CI/CD)
+## Security and Maintenance Review
 
-#Deployment
+The December 2026 review introduced:
 
-#Initialize Terraform:
+- Restricted inbound access
+- Removal of unrestricted SSH access
+- Runtime generation of database credentials
+- IMDSv2 enforcement
+- Improved documentation
 
-#terraform init
+## Current Status and Limitations
 
+This is an educational cloud infrastructure project, not a production-ready deployment.
 
-#Validate configuration:
+The repository defines two public subnets. Private subnets are not currently implemented in the published configuration.
 
-#terraform validate
+Terraform Cloud and GitHub integration require external workspace configuration and are not independently reproducible from this repository alone.
 
+The revised configuration has not yet been redeployed and tested on AWS.
 
-#Format Terraform code:
+The original AMI, operating system dependencies and WordPress version require review before a new deployment.
 
-#terraform fmt
+HTTPS, managed databases, automated backups, load balancing and production monitoring are outside the current scope.
 
+## Technologies
 
-#Plan and apply:
-
-#terraform plan
-#terraform apply
-
-
-#Terraform Cloud will automatically run if GitHub integration is enabled.
-
-#Accessing WordPress
-
-#Get the public IP of the EC2 instance:
-
-#Terraform Cloud workspace → Resources → aws_instance.wordpress → public_ip
-
-#Or AWS Console → EC2 → Instances → IPv4 Public IP
-
-#Open in a browser:
-
-#http://<EC2_PUBLIC_IP>/
-
-
-#Complete WordPress installation using the setup wizard
-
+AWS, Terraform, HCL, Bash, Linux, EC2, VPC, Git and GitHub.
